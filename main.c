@@ -16,14 +16,18 @@ typedef struct{
     float z;
 }TPunto3D;
 
-void rotar(TPunto3D* punto, float anguloX){
-    float x = punto->x;
-    float y = punto->y;
-    float z = punto->z;
+void rotar(TPunto3D* p, float alfa, float beta, float gama){
+    float x = p->x;
+    float y = p->y;
+    float z = p->z;
 
-    punto->x = x;
-    punto->y = (cos(anguloX)*y-sin(anguloX)*z);
-    punto->z = (sin(anguloX)*y+cos(anguloX)*z);
+    float cosA = cos(alfa), sinA = sin(alfa);
+    float cosB = cos(beta),  sinB = sin(beta);
+    float cosG = cos(gama),  sinG = sin(gama);
+
+    p->x = cosG*cosB*x - sinG*cosB*y + sinB*z;
+    p->y = (cosA*sinG + sinA*sinB*cosG)*x + (cosA*cosG - sinA*sinB*sinG)*y - sinA*cosB*z;
+    p->z = (sinA*sinG - cosA*sinB*cosG)*x + (sinA*cosG + cosA*sinB*sinG)*y + cosA*cosB*z;
 }
 
 void dibujarLinea(TPunto2D inicio, TPunto2D fin, SDL_Surface* superf){
@@ -70,10 +74,14 @@ void dibujarLinea(TPunto2D inicio, TPunto2D fin, SDL_Surface* superf){
 TPunto2D convertir2D(TPunto3D punto, int width, int height)    {
     TPunto2D nuevo;
 
-    float fov = 10.0f;
+    float fov = 10000.0f;
     // Proyección simple en perspectiva
-    float x_p = punto.x + fov / (punto.z + fov);  
-    float y_p = punto.y + fov / (punto.z + fov);
+
+    float denom = punto.z + fov;
+    if (denom < 0.00001f) denom = 0.1f;  // evita división por cero o valores negativos
+
+    float x_p = punto.x + fov / denom;  
+    float y_p = punto.y + fov / denom;
 
     nuevo.x = (x_p + width/2);
     nuevo.y = (-y_p + height/2);
@@ -102,23 +110,29 @@ int main (int argc, char* argv[]){
     SDL_Surface* superf = SDL_GetWindowSurface(ventana);
 
     int app_running = 1;
-    float anguloX = 0;
-
     while(app_running){
         SDL_Event event;
         
-        anguloX = PI/64;
+        float anguloX = PI/128;
+        float anguloY = PI/128;
+        float anguloZ = PI/128;
         for(int i=0; i<8; i++){
-            rotar(&vertices3D[i],anguloX);
-            printf("ROTADO -> %f %f %f\n", vertices3D[i].x, vertices3D[i].y, vertices3D[i].z);
+            rotar(&vertices3D[i],anguloX, anguloY, anguloZ);
+            //printf("ROTADO -> %f %f %f\n", vertices3D[i].x, vertices3D[i].y, vertices3D[i].z);
             vertices[i] = convertir2D(vertices3D[i], width, height);
-            printf("EN 2D -> %f %f\n\n", vertices[i].x, vertices[i].y);
+            //printf("EN 2D -> %f %f\n\n", vertices[i].x, vertices[i].y);
         }
 
         SDL_FillRect(superf,&(SDL_Rect){0,0,width,height}, 0x00000000);
 
-        for(int i=0; i<8; i++){
+        for(int i=0; i<4; i++){
             int sig = (i+1)%4;
+            dibujarLinea(vertices[i], vertices[sig], superf);
+            dibujarLinea(vertices[i], vertices[7-i], superf);
+        }
+
+        for(int i=4; i<8; i++){
+            int sig = ((i+1)%4)+4;
             dibujarLinea(vertices[i], vertices[sig], superf);
         }
 
@@ -129,6 +143,6 @@ int main (int argc, char* argv[]){
                 app_running = 0;
             }
         }
-        SDL_Delay(100);
+        SDL_Delay(50);
     }
 }

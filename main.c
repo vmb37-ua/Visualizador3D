@@ -1,3 +1,8 @@
+// Motor gráfico primitivo 3D para visualizar un cubo rotando en 3 ejes 
+
+// Víctor Mingorance Boix
+// Github: vmb37-ua
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <SDL2/SDL.h>
@@ -103,8 +108,8 @@ int main (int argc, char* argv[]){
                                 {100,-100,100}};
     TPunto2D vertices[8];
 
-    int width = 900;
-    int height = 600;
+    int width = 1900;
+    int height = 1060;
 
     SDL_Window* ventana = SDL_CreateWindow("Mi ventana",SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, 0);
     SDL_Surface* superf = SDL_GetWindowSurface(ventana);
@@ -113,9 +118,9 @@ int main (int argc, char* argv[]){
     while(app_running){
         SDL_Event event;
         
-        float anguloX = PI/128;
-        float anguloY = PI/128;
-        float anguloZ = PI/128;
+        float anguloX = PI/32;
+        float anguloY = PI/32;
+        float anguloZ = PI/32;
         for(int i=0; i<8; i++){
             rotar(&vertices3D[i],anguloX, anguloY, anguloZ);
             //printf("ROTADO -> %f %f %f\n", vertices3D[i].x, vertices3D[i].y, vertices3D[i].z);
